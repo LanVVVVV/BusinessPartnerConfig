@@ -9,6 +9,7 @@ namespace BusinessPartnerConfig.Patches;
 [HarmonyPatch(typeof(PlayData))]
 public class PlayDataPatch
 {
+    #region new save achievement points
     //Allow proper achievement points acquisition when initializing a new save.
     [HarmonyPatch(nameof(PlayData.AchievementPoint), MethodType.Setter)]
     [HarmonyPrefix]
@@ -18,45 +19,60 @@ public class PlayDataPatch
             return false;
         return true;
     }
+    #endregion
 
+    #region Intercept SetGameEventFlag
+    [HarmonyPatch(nameof(PlayData.SetGameEventFlag))]
+    [HarmonyPrefix]
+    public static bool SetGameEventFlagPrefix(PlayData __instance, EGameEvent gameEvent)
+    {
+        return !(gameEvent == EGameEvent.Tutorial_SelectNPC &&
+            !ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days));
+    }
+    #endregion
 
+    #region NightToDay to Day
     [HarmonyPatch(nameof(PlayData.UpdateTime))]
     [HarmonyPrefix]
-    public static void UpdateTimePrefix(PlayData __instance, float deltaTime, out bool __state)
+    public static void UpdateTimePrefix(PlayData __instance, out EDayState __state)
     {
-        __instance.PlayTime += (double)deltaTime;
+        __state = __instance.DayState;
+    }
 
-        if (__instance.DayState == EDayState.NightToDay &&
-            ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days) &&
-            __instance.DayGauge >= GameManager.ConfigData.TimeRequiredForMarketToCome / GameManager.ConfigData.SecondsOfDay)
+    public static readonly EUpgradeType[] NpcUpgradeCache =
+    [
+        EUpgradeType.UpgradeFlora,
+        EUpgradeType.UpgradeNiel,
+        EUpgradeType.UpgradeSenaLena,
+        EUpgradeType.UpgradeBarbara
+    ];
+
+    public static int GetUnselectedNpcCount(PlayData instance)
+    {
+        int count = 0;
+        foreach (var upgrade in NpcUpgradeCache)
         {
-            __state = true;
+            if (!instance.GetUpgradeFlag(upgrade))
+                count++;
         }
-        else __state = false;
-        __instance.PlayTime -= (double)deltaTime;
+        return count;
     }
 
     [HarmonyPatch(nameof(PlayData.UpdateTime))]
     [HarmonyPostfix]
-    public static void UpdateTimePostfix(PlayData __instance, bool __state)
+    public static void UpdateTimePostfix(PlayData __instance, EDayState __state)
     {
-        if (!__state) return;
-        int selectNpcNumModSettingsData = ModSettingsDataRegister.NPCSelectDays.Count(n => n == __instance.Days);
-        int unselectedNpcNum = 4;
-        if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeFlora)) unselectedNpcNum--;
-        if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeNiel)) unselectedNpcNum--;
-        if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeSenaLena)) unselectedNpcNum--;
-        if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeBarbara)) unselectedNpcNum--;
-        InteractionSelectNpcPatch.SelectNpcNum = Math.Min(selectNpcNumModSettingsData, unselectedNpcNum);
-        __instance.SetGameEventFlag(EGameEvent.Tutorial_SelectNPC, true);
-    }
+        if (__state == EDayState.NightToDay && __instance.DayState == EDayState.Day)
+        {
+            int selectNpcNumModSettingsData = ModSettingsDataRegister.NPCSelectDays.Count(n => n == __instance.Days);
+            if (selectNpcNumModSettingsData == 0) return;
 
-    [HarmonyPatch(nameof(PlayData.SetGameEventFlag))]
-    [HarmonyPrefix]
-    public static bool SetGameEventFlagPrefix(PlayData __instance, ref EGameEvent gameEvent, ref bool flag)
-    {
-        if (gameEvent == EGameEvent.Tutorial_SelectNPC && flag == true &&
-            !ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days)) return false;
-        return true;
+            int unselectedNpcNum = GetUnselectedNpcCount(__instance);
+
+            InteractionSelectNpcPatch.SelectNpcNum = Math.Min(selectNpcNumModSettingsData, unselectedNpcNum);
+
+            __instance.SetGameEventFlag(EGameEvent.Tutorial_SelectNPC, true);
+        }
     }
+    #endregion
 }
