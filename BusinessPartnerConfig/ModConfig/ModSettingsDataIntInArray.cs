@@ -1,10 +1,9 @@
 ﻿using BusinessPartnerConfig.Properties;
 using MBM.ModLoader.Settings;
-using System.Collections.Generic;
 
 namespace BusinessPartnerConfig.ModConfig;
 
-public sealed class ModSettingsDateIntInArray : ModSettingsDate
+public sealed class ModSettingsDataIntInArray : ModSettingsData
 {
     public override string Description
     {
@@ -52,7 +51,7 @@ public sealed class ModSettingsDateIntInArray : ModSettingsDate
         });
     }
 
-    public ModSettingsDateIntInArray(string name, int[] defaultIntArray, int index, string description) : base(name, description)
+    public ModSettingsDataIntInArray(string name, int[] defaultIntArray, int index, string description) : base(name, description)
     {
         IntArray = defaultIntArray;
         Index = index;

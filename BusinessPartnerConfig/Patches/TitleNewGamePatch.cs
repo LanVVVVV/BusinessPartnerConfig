@@ -9,12 +9,12 @@ public class TitleNewGamePatch
 {
     public static void Postfix()
     {
-        if (ModSettingsDateRegister.BusinessPartnerSelectModeDate.Index == (int)BusinessPartnerModeOptions.OnlySelectDay) return;
+        if (ModSettingsDataRegister.BusinessPartnerSelectModeData.Index == (int)BusinessPartnerModeOptions.OnlySelectDay) return;
 
         var playerData = GameManager.Instance.PlayerData;
-        var optionValues = ModSettingsDateRegister.BusinessPartnerUnlockedStart.OptionValues;
+        var optionValues = ModSettingsDataRegister.BusinessPartnerUnlockedStartData.OptionValues;
 
-        bool all = ModSettingsDateRegister.BusinessPartnerSelectModeDate.Index == (int)BusinessPartnerModeOptions.UnlockAll;
+        bool all = ModSettingsDataRegister.BusinessPartnerSelectModeData.Index == (int)BusinessPartnerModeOptions.UnlockAll;
 
         if (all || optionValues[(int)BusinessPartnerUnlockedOptions.Flora])
         {

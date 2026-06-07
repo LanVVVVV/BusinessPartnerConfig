@@ -9,11 +9,13 @@ namespace BusinessPartnerConfig.Patches;
 [HarmonyPatch(typeof(PlayData))]
 public class PlayDataPatch
 {
+    //Allow proper achievement points acquisition when initializing a new save.
     [HarmonyPatch(nameof(PlayData.AchievementPoint), MethodType.Setter)]
     [HarmonyPrefix]
     public static bool AchievementPointPrefix(int value)
     {
-        if (value == 0 && !GameManager.Instance.PlayerData.GetGameEventFlag(EGameEvent.SavePoint_10000000)) return false;
+        if (value == 0 && !GameManager.Instance.PlayerData.GetGameEventFlag(EGameEvent.SavePoint_10000000))
+            return false;
         return true;
     }
 
@@ -25,7 +27,7 @@ public class PlayDataPatch
         __instance.PlayTime += (double)deltaTime;
 
         if (__instance.DayState == EDayState.NightToDay &&
-            ModSettingsDateRegister.NPCSelectDays.Contains(__instance.Days) &&
+            ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days) &&
             __instance.DayGauge >= GameManager.ConfigData.TimeRequiredForMarketToCome / GameManager.ConfigData.SecondsOfDay)
         {
             __state = true;
@@ -39,13 +41,13 @@ public class PlayDataPatch
     public static void UpdateTimePostfix(PlayData __instance, bool __state)
     {
         if (!__state) return;
-        int selectNpcNumModSettingsDate = ModSettingsDateRegister.NPCSelectDays.Count(n => n == __instance.Days);
+        int selectNpcNumModSettingsData = ModSettingsDataRegister.NPCSelectDays.Count(n => n == __instance.Days);
         int unselectedNpcNum = 4;
         if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeFlora)) unselectedNpcNum--;
         if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeNiel)) unselectedNpcNum--;
         if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeSenaLena)) unselectedNpcNum--;
         if (__instance.GetUpgradeFlag(EUpgradeType.UpgradeBarbara)) unselectedNpcNum--;
-        InteractionSelectNpcPatch.SelectNpcNum = Math.Min(selectNpcNumModSettingsDate, unselectedNpcNum);
+        InteractionSelectNpcPatch.SelectNpcNum = Math.Min(selectNpcNumModSettingsData, unselectedNpcNum);
         __instance.SetGameEventFlag(EGameEvent.Tutorial_SelectNPC, true);
     }
 
@@ -54,7 +56,7 @@ public class PlayDataPatch
     public static bool SetGameEventFlagPrefix(PlayData __instance, ref EGameEvent gameEvent, ref bool flag)
     {
         if (gameEvent == EGameEvent.Tutorial_SelectNPC && flag == true &&
-            !ModSettingsDateRegister.NPCSelectDays.Contains(__instance.Days)) return false;
+            !ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days)) return false;
         return true;
     }
 }

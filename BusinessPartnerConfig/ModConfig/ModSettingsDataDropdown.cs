@@ -3,7 +3,7 @@ using MBM.ModLoader.Settings;
 
 namespace BusinessPartnerConfig.ModConfig;
 
-public sealed class ModSettingsDateCheckboxGroup : ModSettingsDate
+public sealed class ModSettingsDataDropdown : ModSettingsData
 {
     public string[] Options
     {
@@ -24,7 +24,7 @@ public sealed class ModSettingsDateCheckboxGroup : ModSettingsDate
         }
     }
 
-    public bool[] OptionValues { get; set; }
+    public int Index { get; set; } = 0;
 
     public string? Group { get; set; }
 
@@ -32,50 +32,45 @@ public sealed class ModSettingsDateCheckboxGroup : ModSettingsDate
 
     public override void Register()
     {
-        ModSettings.RegisterCheckboxGroup(ModEntry.ModName, Name, Options, OptionValues, Description);
+        ModSettings.RegisterDropdown(ModEntry.ModName, Name, Options, Index, Description);
     }
 
     public override void Register(string group)
     {
-        ModSettings.RegisterCheckboxGroup(ModEntry.ModName, Name, Options, OptionValues, Description, group);
+        ModSettings.RegisterDropdown(ModEntry.ModName, Name, Options, Index, Description, group);
         Group = group;
     }
     public override void Register(string group, string visibleKey)
     {
-        ModSettings.RegisterCheckboxGroup(ModEntry.ModName, Name, Options, OptionValues, Description, group, visibleKey);
+        ModSettings.RegisterDropdown(ModEntry.ModName, Name, Options, Index, Description, group, visibleKey);
         Group = group;
         VisibleKey = visibleKey;
     }
     public override void Initialize()
     {
-        OptionValues = ModSettings.GetCheckboxGroup(ModEntry.ModName, Name);
+        Index = ModSettings.GetDropdown(ModEntry.ModName, Name);
     }
 
     public override void ModSettingsOnChanged()
     {
         ModSettings.OnChanged(ModEntry.ModName, Name, v =>
         {
-            bool[]  newOptionValues = ModSettings.GetCheckboxGroup(ModEntry.ModName, Name);
-            for (int i = 0; i < Options.Length; i++)
-            {
-                bool newOptionValue = newOptionValues[i];
-                if (newOptionValue == OptionValues[i]) continue;
-                OptionValues[i] = newOptionValue;
-                ModEntry.Log($"{Name}: {Options[i]} = {OptionValues[i]}");
-            }
-            //ModEntry.Log(OptionValues);
+            if(Index == (int)v) return;
+            Index = (int)v;
+            ModEntry.Log($"{Name} = {Index}");
         });
     }
+
     public override void OnLanguageChanged()
     {
         ModSettings.SetDescription(ModEntry.ModName, Name, Description);
-        ModSettings.RegisterCheckboxGroup(ModEntry.ModName, Name, Options, OptionValues, Description, Group!, VisibleKey!);
+
+        ModSettings.RegisterDropdown(ModEntry.ModName, Name, Options, Index, Description, Group!, VisibleKey!);
     }
 
-    public ModSettingsDateCheckboxGroup(string name, string[] options, string description) : base(name, description)
+    public ModSettingsDataDropdown(string name, string[] options, string description) : base(name, description)
     {
         Options = options;
-        OptionValues = new bool[options.Length];
     }
 
     public string[] keyOptions = null!;

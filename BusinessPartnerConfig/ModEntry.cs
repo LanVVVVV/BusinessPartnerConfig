@@ -1,10 +1,6 @@
 ﻿using BusinessPartnerConfig.ModConfig;
 using BusinessPartnerConfig.Properties;
 using MBM.ModLoader.Core;
-using MBM.ModLoader.Settings;
-using System.Collections;
-using System.Collections.Generic;
-using System.Xml.Linq;
 using UnityEngine;
 
 namespace BusinessPartnerConfig;
@@ -33,37 +29,37 @@ public sealed class ModEntry
 
     private static void ModSettingsRegister()
     {
-        ModSettingsDateRegister.BusinessPartnerSelectModeDate.Register("BPSelect");
+        ModSettingsDataRegister.BusinessPartnerSelectModeData.Register("BPSelect");
 
-        ModSettingsDateRegister.BusinessPartnerUnlockedStart.Register("BPSelect", "UnlockedStart");
+        ModSettingsDataRegister.BusinessPartnerUnlockedStartData.Register("BPSelect", "UnlockedStart");
 
-        ModSettingsDateRegister.BusinessPartnerSelectDay1Date.Register("BPSelect", "SelectDay1");
-        ModSettingsDateRegister.BusinessPartnerSelectDay2Date.Register("BPSelect", "SelectDay2");
-        ModSettingsDateRegister.BusinessPartnerSelectDay3Date.Register("BPSelect", "SelectDay3");
-        ModSettingsDateRegister.BusinessPartnerSelectDay4Date.Register("BPSelect", "SelectDay4");
+        ModSettingsDataRegister.BusinessPartnerSelectDay1Data.Register("BPSelect", "SelectDay1");
+        ModSettingsDataRegister.BusinessPartnerSelectDay2Data.Register("BPSelect", "SelectDay2");
+        ModSettingsDataRegister.BusinessPartnerSelectDay3Data.Register("BPSelect", "SelectDay3");
+        ModSettingsDataRegister.BusinessPartnerSelectDay4Data.Register("BPSelect", "SelectDay4");
     }
 
     private static void ModSettingsInitialize()
     {
-        foreach(ModSettingsDate modSetting in ModSettingsDateRegister.All)
+        foreach(ModSettingsData modSetting in ModSettingsDataRegister.All)
         {
             modSetting.Initialize();
             modSetting.ModSettingsOnChanged();
         }
 
-        ModSettingsDateRegister.SetVisibleOnModSettingsChanged();
+        ModSettingsDataRegister.SetVisibleOnModSettingsChanged();
     }
 
     private static void ModSettingsVisible()
     {
-        ModSettingsDateRegister.SetVisible();
+        ModSettingsDataRegister.SetVisible();
     }
 
     private static void OnLanguageChanged(string langCode)
     {
         Strings.Culture = Localization.CurrentCulture;
 
-        foreach(ModSettingsDate modSetting in ModSettingsDateRegister.All)
+        foreach(ModSettingsData modSetting in ModSettingsDataRegister.All)
         {
             modSetting.OnLanguageChanged();
         }
