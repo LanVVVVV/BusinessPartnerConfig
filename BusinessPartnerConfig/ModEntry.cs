@@ -1,4 +1,5 @@
-﻿using BusinessPartnerConfig.ModConfig;
+﻿using BusinessPartnerConfig.Features;
+using BusinessPartnerConfig.ModConfig;
 using BusinessPartnerConfig.Properties;
 using MBM.ModLoader.Core;
 using UnityEngine;
@@ -14,8 +15,10 @@ public sealed class ModEntry
         ModSettingsRegister();
         ModSettingsInitialize();
         ModSettingsVisible();
-        Localization.OnLanguageChanged += OnLanguageChanged;
 
+        CustomNPCSelectDays.Register();
+
+        Localization.OnLanguageChanged += OnLanguageChanged;
         Log("BusinessPartnerConfig Mod loaded!");
     }
 
@@ -47,7 +50,7 @@ public sealed class ModEntry
             modSetting.ModSettingsOnChanged();
         }
 
-        ModSettingsDataRegister.SetVisibleOnModSettingsChanged();
+        ModSettingsDataRegister.RegisterEvents();
     }
 
     private static void ModSettingsVisible()

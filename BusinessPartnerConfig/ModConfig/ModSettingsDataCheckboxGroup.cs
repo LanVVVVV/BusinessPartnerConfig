@@ -1,5 +1,6 @@
 ﻿using BusinessPartnerConfig.Properties;
 using MBM.ModLoader.Settings;
+using System;
 
 namespace BusinessPartnerConfig.ModConfig;
 
@@ -29,6 +30,8 @@ public sealed class ModSettingsDataCheckboxGroup : ModSettingsData
     public string? Group { get; set; }
 
     public string? VisibleKey { get; set; }
+
+    public event Action<ModSettingsDataCheckboxGroup>? OnModSettingsChange;
 
     public override void Register()
     {
@@ -63,6 +66,7 @@ public sealed class ModSettingsDataCheckboxGroup : ModSettingsData
                 OptionValues[i] = newOptionValue;
                 ModEntry.Log($"{Name}: {Options[i]} = {OptionValues[i]}");
             }
+            OnModSettingsChange?.Invoke(this);
             //ModEntry.Log(OptionValues);
         });
     }
