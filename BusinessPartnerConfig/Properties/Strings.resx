@@ -136,4 +136,7 @@
   <data name="Option_UnlockStart" xml:space="preserve">
     <value>Customize Start Unlocked</value>
   </data>
+  <data name="Config_RuneAppearanceDay" xml:space="preserve">
+    <value>Customize Runa Appearance Day</value>
+  </data>
 </root>

@@ -17,6 +17,7 @@ public sealed class ModEntry
         ModSettingsVisible();
 
         CustomNPCSelectDays.Register();
+        CustomAppearanceDay.Register();
 
         Localization.OnLanguageChanged += OnLanguageChanged;
         Log("BusinessPartnerConfig Mod loaded!");
@@ -40,6 +41,8 @@ public sealed class ModEntry
         ModSettingsDataRegister.BusinessPartnerSelectDay2Data.Register("BPSelect", "SelectDay2");
         ModSettingsDataRegister.BusinessPartnerSelectDay3Data.Register("BPSelect", "SelectDay3");
         ModSettingsDataRegister.BusinessPartnerSelectDay4Data.Register("BPSelect", "SelectDay4");
+
+        ModSettingsDataRegister.RuneAppearanceDayData.Register();
     }
 
     private static void ModSettingsInitialize()

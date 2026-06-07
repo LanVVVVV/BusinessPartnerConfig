@@ -84,6 +84,12 @@ public static class ModSettingsDataRegister
         npcSelectDays,
         3,
         "Config_BusinessPartnerSelectDay");
+
+    public static readonly ModSettingsDataInt RuneAppearanceDayData = new (
+        "Rune Appearance Day",
+        6,
+        "Config_RuneAppearanceDay"
+    );
     #endregion
 
     #region Visible

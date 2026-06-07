@@ -20,13 +20,21 @@ public static class PlayDataPatch
     }
     #endregion
 
-    #region Intercept SetGameEventFlag
+    #region Intercept Flag
     [HarmonyPatch(nameof(PlayData.SetGameEventFlag))]
     [HarmonyPrefix]
     public static bool SetGameEventFlagPrefix(PlayData __instance, EGameEvent gameEvent)
     {
         return !(gameEvent == EGameEvent.Tutorial_SelectNPC &&
             !ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days));
+    }
+
+    [HarmonyPatch(nameof(PlayData.SetUpgradeFlag))]
+    [HarmonyPrefix]
+    public static bool SetUpgradeFlagPrefix(PlayData __instance, EUpgradeType upgradeTypeFlag)
+    {
+        return !(upgradeTypeFlag == EUpgradeType.UpgradeRune &&
+            __instance.Days != ModSettingsDataRegister.RuneAppearanceDayData.GetValue);
     }
     #endregion
 }

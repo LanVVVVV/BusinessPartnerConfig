@@ -135,4 +135,7 @@
   <data name="Option_UnlockStart" xml:space="preserve">
     <value>自定义开局解锁的同事NPC</value>
   </data>
+  <data name="Config_RuneAppearanceDay" xml:space="preserve">
+    <value>自定义露娜的出现日</value>
+  </data>
 </root>

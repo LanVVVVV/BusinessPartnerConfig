@@ -88,6 +88,15 @@ namespace BusinessPartnerConfig.Properties {
         }
         
         /// <summary>
+        ///   查找类似 Customize Runa Appearance Day 的本地化字符串。
+        /// </summary>
+        internal static string Config_RuneAppearanceDay {
+            get {
+                return ResourceManager.GetString("Config_RuneAppearanceDay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Only Customize Select Day 的本地化字符串。
         /// </summary>
         internal static string Option_OnlySelectDay {
