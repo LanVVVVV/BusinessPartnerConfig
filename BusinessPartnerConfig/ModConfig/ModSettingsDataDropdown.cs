@@ -14,7 +14,7 @@ public sealed class ModSettingsDataDropdown : ModSettingsData
             keyOptions.CopyTo(options, 0);
             for (int i = 0; i < options.Length; i++)
             {
-                options[i] = Strings.Get(options[i]);
+                options[i] = StringsHelper.Get(options[i]);
             }
             return options;
         }

@@ -7,7 +7,7 @@ public sealed class ModSettingsDataIntInArray : ModSettingsData
 {
     public override string Description
     {
-        get => Strings.Get(description, Index+1);
+        get => StringsHelper.Get(description, Index+1);
         set => description = value;
     }
     public int[] IntArray { get; set; }
