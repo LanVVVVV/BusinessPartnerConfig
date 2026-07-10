@@ -1,32 +1,27 @@
-﻿using HarmonyLib;
+﻿using BusinessPartnerConfig.Features;
+using HarmonyLib;
 using MBMScripts;
-using System;
-using System.Collections.Generic;
 
 namespace BusinessPartnerConfig.Patches;
 
-public enum StateEnterTrigger
-{
-    EnterDay,
-    EnterDayToNight,
-    EnterNight,
-    EnterNightToDay
-}
-
-[HarmonyPatch(typeof(PlayData), nameof(PlayData.UpdateTime))]
+[HarmonyPatch(typeof(PlayData))]
 public class PlayDataUpdateTimePatch
 {
+    public static EDayState OldDayState { get; set; }
+
+    [HarmonyPatch(nameof(PlayData.UpdateTime))]
     [HarmonyPrefix]
-    public static void UpdateTimePrefix(PlayData __instance, out EDayState __state)
+    public static void UpdateTimePrefix(PlayData __instance)
     {
-        __state = __instance.DayState;
+        OldDayState = __instance.DayState;
     }
 
     [HarmonyPatch(nameof(PlayData.UpdateTime))]
     [HarmonyPostfix]
-    public static void UpdateTimePostfix(PlayData __instance, EDayState __state)
+    public static void UpdateTimePostfix(PlayData __instance)
     {
-        if (__state == __instance.DayState) return;
+        if (OldDayState == __instance.DayState) 
+            return;
 
         switch (__instance.DayState)
         {
@@ -42,30 +37,6 @@ public class PlayDataUpdateTimePatch
             case EDayState.NightToDay:
                 EDayStateEventInjector.Execute(StateEnterTrigger.EnterNightToDay, __instance);
                 break;
-        }
-    }
-}
-
-public static class EDayStateEventInjector
-{
-    private static readonly Dictionary<StateEnterTrigger, List<Action<PlayData>>> events = new();
-
-    public static void Register(StateEnterTrigger trigger, Action<PlayData> action)
-    {
-        if (!events.TryGetValue(trigger, out var list))
-        {
-            list = new List<Action<PlayData>>();
-            events[trigger] = list;
-        }
-        list.Add(action);
-    }
-
-    public static void Execute(StateEnterTrigger trigger, PlayData instance)
-    {
-        if (events.TryGetValue(trigger, out var list))
-        {
-            foreach (var action in list)
-                action(instance);
         }
     }
 }

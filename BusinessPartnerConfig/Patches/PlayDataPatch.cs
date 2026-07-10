@@ -25,16 +25,34 @@ public static class PlayDataPatch
     [HarmonyPrefix]
     public static bool SetGameEventFlagPrefix(PlayData __instance, EGameEvent gameEvent)
     {
-        return !(gameEvent == EGameEvent.Tutorial_SelectNPC &&
-            !ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days));
+        if (gameEvent != EGameEvent.Tutorial_SelectNPC)
+            return true;
+
+        if (ModSettingsDataRegister.NPCSelectDays.Contains(__instance.Days))
+            return true;
+
+        if (PlayDataUpdateTimePatch.OldDayState == EDayState.NightToDay &&
+            __instance.DayState == EDayState.Day)
+            return false;
+
+        return true;
     }
 
     [HarmonyPatch(nameof(PlayData.SetUpgradeFlag))]
     [HarmonyPrefix]
     public static bool SetUpgradeFlagPrefix(PlayData __instance, EUpgradeType upgradeTypeFlag)
     {
-        return !(upgradeTypeFlag == EUpgradeType.UpgradeRune &&
-            __instance.Days != ModSettingsDataRegister.RuneAppearanceDayData.GetValue);
+        if (upgradeTypeFlag != EUpgradeType.UpgradeRune)
+            return true;
+
+        if (__instance.Days == ModSettingsDataRegister.RuneAppearanceDayData.GetValue)
+            return true;
+
+        if (PlayDataUpdateTimePatch.OldDayState == EDayState.DayToNight &&
+            __instance.DayState == EDayState.Night)
+            return false;
+
+        return true;
     }
     #endregion
 }
