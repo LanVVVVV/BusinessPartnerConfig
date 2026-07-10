@@ -1,6 +1,6 @@
 # BusinessPartnerConfig
 
-BusinessPartnerConfig is a mod for **Monster Black Market** —— allows customizing the selection day for Business Partner NPCs, or unlocking them from the start.
+BusinessPartnerConfig is a mod for **Monster Black Market** —— Allows customizing the selection day for Business Partner NPCs and the appearance day for Rune, or unlocking them from the start.
 
 ### Features
 
@@ -10,7 +10,7 @@ BusinessPartnerConfig is a mod for **Monster Black Market** —— allows custom
 
 ### Requirements
 
-| Dependency           | Version |
-| -------------------- | ------- |
-| MBM.ModLoader        | latest  |
-| Monster Black Market | latest  |
+| Dependency           | Version   | Link |
+| -------------------- | --------- | ---- |
+| Monster Black Market | ≥ 2.1.2.0 |      |
+| MBM.ModLoader        | ≥ 0.7.1   | [F95Zone](https://f95zone.to/threads/monster-black-market-mbm-modloader-0-7-1.290109/) |
